@@ -1,0 +1,68 @@
+# The service in the platform's catalog (Backstage, GitHub discovery).
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: shipping-api
+  description: "shipping-api, integrado à plataforma pelo onboard-app (time platform) · shipping-api, onboarded onto the platform by onboard-app (team platform)."
+  # The service's language, from the skeleton it started from: filterable in the catalog.
+  tags: [python]
+  annotations:
+    github.com/project-slug: gulinux86/shipping-api
+    argocd/app-name: app-shipping-api
+    backstage.io/kubernetes-namespace: app-shipping-api
+    # The Kiali tab: this namespace's mesh graph (kiali.* in Backstage's config).
+    kiali.io/provider: default
+    kiali.io/namespace: app-shipping-api
+    # The Kubernetes plugin finds the service's objects by this label (the chart sets it).
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/name=shipping-api
+    backstage.io/techdocs-ref: dir:.
+  # Titles are "PT · EN" (YAML cannot follow the portal's language toggle).
+  # The local links assume the usual port-forwards: Argo CD 8080 (svc port 80),
+  # Grafana 3000, Kiali 20001.
+  links:
+    - url: http://localhost:8080/applications/argocd/app-shipping-api
+      title: Argo CD
+      icon: dashboard
+    - url: http://localhost:3000/d/85a562078cdf77779eaa1add43ccec1e/?var-namespace=app-shipping-api
+      title: Grafana — CPU e memória · CPU and memory
+      icon: dashboard
+    - url: http://localhost:20001/kiali/console/graph/namespaces/?namespaces=app-shipping-api
+      title: Kiali — tráfego · traffic
+      icon: dashboard
+    - url: https://github.com/gulinux86/shipping-api/actions
+      title: Pipeline (GitHub Actions)
+      icon: github
+    - url: https://github.com/gulinux86/app-gitops/pulls?q=is%3Apr+head%3Arelease%2Fshipping-api%2F
+      title: Releases — PRs no app-gitops · PRs in app-gitops
+      icon: github
+    - url: https://github.com/gulinux86/app-gitops/blob/main/apps/shipping-api/values.yaml
+      title: Como roda · How it runs (values.yaml)
+      icon: github
+    - url: https://github.com/gulinux86/platform-gitops/blob/main/tenants/registry/shipping-api.yaml
+      title: O que pode fazer · What it may do (tenant)
+      icon: github
+spec:
+  type: service
+  owner: platform
+  lifecycle: experimental
+  system: services
+  # The APIs tab. A service that calls another one adds consumesApis: [<its name>].
+  providesApis: [shipping-api]
+  dependsOn:
+    - component:default/app-gitops
+    - component:default/ci-templates
+---
+# The service's API: its endpoints on the APIs tab, read from openapi.json.
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: shipping-api
+  description: "API do shipping-api · shipping-api's API"
+  tags: [python]
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: platform
+  system: services
+  definition:
+    $text: ./openapi.json

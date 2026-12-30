@@ -1,0 +1,27 @@
+# Build, scan and release through the platform (ci-templates' service-release):
+#   pull request  build + scan, nothing pushed
+#   push to main  build + scan + push to ECR apps/shipping-api, then a pull request in
+#                 app-gitops pinning the new digest in apps/shipping-api/values.yaml
+name: release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: gulinux86/ci-templates/.github/workflows/service-release.yml@4e868a9a1446b17f7fd30e73ae35e90ab96716ff
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      app: shipping-api
+    secrets:
+      ecr-push-role-arn: ${{ secrets.ECR_PUSH_ROLE_ARN }}
+      gitops-app-client-id: ${{ secrets.GITOPS_APP_CLIENT_ID }}
+      gitops-app-private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
